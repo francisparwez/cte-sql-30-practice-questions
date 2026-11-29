@@ -32,7 +32,7 @@ The 30 questions are intentionally kept at beginner level while gradually increa
 
 ### 📈 Current Progress
 
-**Beginner CTE Progress: 19 / 30 questions completed** 🎯
+**Beginner CTE Progress: 20 / 30 questions completed** 🎯
 
 - ✅ Question 1 — Find High-Value Orders
 - ✅ Question 2 — Find Completed Orders
@@ -53,7 +53,8 @@ The 30 questions are intentionally kept at beginner level while gradually increa
 - ✅ Question 17 — Compare Each Order With Customer's Previous Order
 - ✅ Question 18 — Large Orders vs Average Order
 - ✅ Question 19 — High-Spending Customers With Their Order Count
-- ⬜ Questions 20–30 — Not yet completed
+- ✅ Question 20 — Customer Performance Summary
+- ⬜ Questions 21–30 — Not yet completed
 
 ---
 
@@ -1187,6 +1188,58 @@ Return:
 This should resemble a small analytical dataset that could be given to a
 business analyst.
 
+### ✅ Solution — Question 20
+
+```sql
+WITH customer_spending AS (
+    SELECT
+        customer_id,
+        SUM(amount) AS total_spending
+    FROM orders
+    GROUP BY customer_id
+),
+customer_order_count AS (
+    SELECT
+        customer_id,
+        COUNT(order_id) AS order_count
+    FROM orders
+    GROUP BY customer_id
+)
+SELECT
+    c.customer_id,
+    c.customer_name,
+    c.city,
+    COALESCE(cs.total_spending, 0) AS total_spending,
+    COALESCE(coc.order_count, 0) AS order_count,
+    ROUND(
+        COALESCE(
+            cs.total_spending / NULLIF(coc.order_count, 0),
+            0
+        ),
+        2
+    ) AS avg_order_value
+FROM customers AS c
+LEFT JOIN customer_spending AS cs
+    ON c.customer_id = cs.customer_id
+LEFT JOIN customer_order_count AS coc
+    ON c.customer_id = coc.customer_id;
+```
+
+**Concepts practiced:**
+
+- Creating multiple CTEs in a single `WITH` clause
+- Calculating customer-level spending with `SUM()`
+- Counting customer orders with `COUNT()`
+- Grouping both CTEs by `customer_id`
+- Joining the aggregated CTEs to `customers` using `LEFT JOIN`
+- Retaining customers with no orders in the final report
+- Using `COALESCE()` to display zero for missing spending and order counts
+- Using `NULLIF()` to prevent division by zero
+- Using `ROUND()` to display the additional average order value to two decimal places
+- Including all order statuses because the question does not specify a status filter
+
+**Additional metric:** The implementation also returns `avg_order_value`, calculated as total spending divided by order count. This column is an extension beyond the five requested output columns.
+
 ---
 
 # 🟢 Level 5 --- CTE + Business Analytics
@@ -1690,10 +1743,11 @@ The objective is to develop the habit of thinking about SQL as a **series of ana
 ├── 17. Compare Orders With Previous Order ✅
 ├── 18. Large Orders vs Average Order  ✅
 ├── 19. High-Spending Customers With Their Order Count ✅
-└── 20–30                          ⬜
+├── 20. Customer Performance Summary ✅
+└── 21–30                          ⬜
 ```
 
-**Progress: 19 / 30 completed**
+**Progress: 20 / 30 completed**
 
 ---
 

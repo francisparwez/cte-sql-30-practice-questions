@@ -175,3 +175,51 @@ FROM
     JOIN customer_order_count coc ON cs.customer_id = coc.customer_id
 WHERE
     cs.total_spending > 100000;
+
+-- 20. Customer Performance Summary
+-- Create multiple CTEs:
+--     CTE 1:
+--         Customer total spending
+--     CTE 2:
+--         Customer order count
+-- Then join them with customers .
+-- Return:
+--     customer_id
+--     customer_name
+--     city
+--     total_spending
+--     order_count
+-- This should look like a small analytical dataset you'd give to a business
+
+USE CTE_Practice_DB;
+
+WITH
+    customer_spending AS (
+        SELECT customer_id, SUM(amount) AS total_spending
+        FROM orders
+        GROUP BY
+            customer_id
+    ),
+    customer_order_count AS (
+        SELECT customer_id, COUNT(order_id) AS order_count
+        FROM orders
+        GROUP BY
+            customer_id
+    )
+SELECT
+    c.customer_id,
+    c.customer_name,
+    c.city,
+    COALESCE(cs.total_spending, 0) AS total_spending,
+    COALESCE(coc.order_count, 0) AS order_count,
+    ROUND(
+        COALESCE(
+            cs.total_spending / NULLIF(coc.order_count, 0),
+            0
+        ),
+        2
+    ) AS avg_order_value
+FROM
+    customers c
+    LEFT JOIN customer_spending cs ON c.customer_id = cs.customer_id
+    LEFT JOIN customer_order_count coc ON c.customer_id = coc.customer_id;
