@@ -32,7 +32,7 @@ The 30 questions are intentionally kept at beginner level while gradually increa
 
 ### 📈 Current Progress
 
-**Beginner CTE Progress: 20 / 30 questions completed** 🎯
+**Beginner CTE Progress: 21 / 30 questions completed** 🎯
 
 - ✅ Question 1 — Find High-Value Orders
 - ✅ Question 2 — Find Completed Orders
@@ -54,7 +54,8 @@ The 30 questions are intentionally kept at beginner level while gradually increa
 - ✅ Question 18 — Large Orders vs Average Order
 - ✅ Question 19 — High-Spending Customers With Their Order Count
 - ✅ Question 20 — Customer Performance Summary
-- ⬜ Questions 21–30 — Not yet completed
+- ✅ Question 21 — Find the Highest-Spending City
+- ⬜ Questions 22–30 — Not yet completed
 
 ---
 
@@ -1265,6 +1266,36 @@ Return:
 
 **Restriction:** Do not calculate city revenue twice.
 
+### ✅ Solution — Question 21
+
+```sql
+WITH city_revenue AS (
+    SELECT
+        c.city,
+        SUM(o.amount) AS total_revenue
+    FROM customers AS c
+    JOIN orders AS o
+        ON c.customer_id = o.customer_id
+    GROUP BY c.city
+)
+SELECT TOP 1
+    city,
+    total_revenue
+FROM city_revenue
+ORDER BY total_revenue DESC;
+```
+
+**Concepts practiced:**
+
+- Creating a CTE to calculate revenue by city
+- Joining `customers` and `orders` using `customer_id`
+- Using `SUM()` to calculate total revenue for each city
+- Grouping orders by `city`
+- Reusing the CTE's `total_revenue` column in the outer query without recalculating revenue
+- Using `ORDER BY ... DESC` to rank cities by revenue
+- Using `TOP 1` to return the city with the highest revenue
+- Including all order statuses because the question does not specify a status filter
+
 ---
 
 ### 22. Find the Highest-Spending Customer
@@ -1744,10 +1775,11 @@ The objective is to develop the habit of thinking about SQL as a **series of ana
 ├── 18. Large Orders vs Average Order  ✅
 ├── 19. High-Spending Customers With Their Order Count ✅
 ├── 20. Customer Performance Summary ✅
-└── 21–30                          ⬜
+├── 21. Find the Highest-Spending City ✅
+└── 22–30                          ⬜
 ```
 
-**Progress: 20 / 30 completed**
+**Progress: 21 / 30 completed**
 
 ---
 
@@ -1760,10 +1792,11 @@ cte-sql-30-practice-questions/
 ├── 02_level_2_cte__aggregation.sql
 ├── 03_level_3_cte_with_join.sql
 ├── 04_level_4_multiple_ctes.sql
+├── 05_level_5_cte__business_analytics.sql
 └── README.md
 ```
 
-The SQL file contains the database creation, table definitions, relationships, and sample data used by all 30 exercises.
+The schema file contains the database creation, table definitions, relationships, and sample data. The level-specific SQL files contain the CTE practice solutions.
 
 ---
 
