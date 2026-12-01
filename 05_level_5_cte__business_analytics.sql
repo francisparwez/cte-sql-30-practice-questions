@@ -22,3 +22,26 @@ WITH
 SELECT TOP 1 city, total_revenue
 FROM city_revenue
 ORDER BY total_revenue DESC;
+
+-- 22. Find the Highest-Spending Customer
+-- Create a CTE containing each customer's total spending.
+-- Then find the customer with the highest spending.
+-- Return:
+--     customer_id
+--     total_spending
+-- You may use TOP 1 here.
+
+USE CTE_Practice_DB;
+GO
+
+WITH
+    customer_spending AS (
+        SELECT c.customer_id, SUM(o.amount) AS total_spending
+        FROM customers c
+            JOIN orders o ON c.customer_id = o.customer_id
+        GROUP BY
+            c.customer_id
+    )
+SELECT TOP 1 customer_id, total_spending
+FROM customer_spending
+ORDER BY total_spending DESC;

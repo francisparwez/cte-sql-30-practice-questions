@@ -32,7 +32,7 @@ The 30 questions are intentionally kept at beginner level while gradually increa
 
 ### 📈 Current Progress
 
-**Beginner CTE Progress: 21 / 30 questions completed** 🎯
+**Beginner CTE Progress: 22 / 30 questions completed** 🎯
 
 - ✅ Question 1 — Find High-Value Orders
 - ✅ Question 2 — Find Completed Orders
@@ -55,7 +55,8 @@ The 30 questions are intentionally kept at beginner level while gradually increa
 - ✅ Question 19 — High-Spending Customers With Their Order Count
 - ✅ Question 20 — Customer Performance Summary
 - ✅ Question 21 — Find the Highest-Spending City
-- ⬜ Questions 22–30 — Not yet completed
+- ✅ Question 22 — Find the Highest-Spending Customer
+- ⬜ Questions 23–30 — Not yet completed
 
 ---
 
@@ -1311,6 +1312,36 @@ Return:
 
 You may use `TOP 1`.
 
+### ✅ Solution — Question 22
+
+```sql
+WITH customer_spending AS (
+    SELECT
+        c.customer_id,
+        SUM(o.amount) AS total_spending
+    FROM customers AS c
+    JOIN orders AS o
+        ON c.customer_id = o.customer_id
+    GROUP BY c.customer_id
+)
+SELECT TOP 1
+    customer_id,
+    total_spending
+FROM customer_spending
+ORDER BY total_spending DESC;
+```
+
+**Concepts practiced:**
+
+- Creating a CTE to calculate total spending per customer
+- Joining `customers` and `orders` using `customer_id`
+- Using `SUM()` to calculate each customer's total spending
+- Grouping orders by `customer_id`
+- Reusing the CTE's `total_spending` column in the outer query
+- Using `ORDER BY ... DESC` to rank customers by spending
+- Using `TOP 1` to return the highest-spending customer
+- Including all order statuses because the question does not specify a status filter
+
 ---
 
 ### 23. Find Products Above Average Price
@@ -1776,10 +1807,11 @@ The objective is to develop the habit of thinking about SQL as a **series of ana
 ├── 19. High-Spending Customers With Their Order Count ✅
 ├── 20. Customer Performance Summary ✅
 ├── 21. Find the Highest-Spending City ✅
-└── 22–30                          ⬜
+├── 22. Find the Highest-Spending Customer ✅
+└── 23–30                          ⬜
 ```
 
-**Progress: 21 / 30 completed**
+**Progress: 22 / 30 completed**
 
 ---
 
