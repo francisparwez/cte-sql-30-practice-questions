@@ -32,7 +32,7 @@ The 30 questions are intentionally kept at beginner level while gradually increa
 
 ### 📈 Current Progress
 
-**Beginner CTE Progress: 22 / 30 questions completed** 🎯
+**Beginner CTE Progress: 23 / 30 questions completed** 🎯
 
 - ✅ Question 1 — Find High-Value Orders
 - ✅ Question 2 — Find Completed Orders
@@ -56,7 +56,8 @@ The 30 questions are intentionally kept at beginner level while gradually increa
 - ✅ Question 20 — Customer Performance Summary
 - ✅ Question 21 — Find the Highest-Spending City
 - ✅ Question 22 — Find the Highest-Spending Customer
-- ⬜ Questions 23–30 — Not yet completed
+- ✅ Question 23 — Find Products Above Average Price
+- ⬜ Questions 24–30 — Not yet completed
 
 ---
 
@@ -1368,6 +1369,32 @@ average price
 compare products against average
 ```
 
+### ✅ Solution — Question 23
+
+```sql
+WITH average_price AS (
+    SELECT
+        AVG(price) AS avg_price
+    FROM products
+)
+SELECT
+    p.product_id,
+    p.product_name,
+    p.price
+FROM products AS p
+CROSS JOIN average_price AS a_p
+WHERE p.price > a_p.avg_price;
+```
+
+**Concepts practiced:**
+
+- Creating a CTE to calculate the average product price
+- Using `AVG()` to calculate the average across all products
+- Using `CROSS JOIN` to make the single average value available to every product
+- Comparing each product's price against the average price
+- Using `WHERE` with `>` to return only products priced strictly above the average
+- Separating aggregate calculation from the final product filtering
+
 ---
 
 ### 24. Find Customers Above Average Spending
@@ -1808,10 +1835,11 @@ The objective is to develop the habit of thinking about SQL as a **series of ana
 ├── 20. Customer Performance Summary ✅
 ├── 21. Find the Highest-Spending City ✅
 ├── 22. Find the Highest-Spending Customer ✅
-└── 23–30                          ⬜
+├── 23. Find Products Above Average Price ✅
+└── 24–30                          ⬜
 ```
 
-**Progress: 22 / 30 completed**
+**Progress: 23 / 30 completed**
 
 ---
 
