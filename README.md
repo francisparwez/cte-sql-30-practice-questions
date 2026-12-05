@@ -32,7 +32,7 @@ The 30 questions are intentionally kept at beginner level while gradually increa
 
 ### 📈 Current Progress
 
-**Beginner CTE Progress: 23 / 30 questions completed** 🎯
+**Beginner CTE Progress: 24 / 30 questions completed** 🎯
 
 - ✅ Question 1 — Find High-Value Orders
 - ✅ Question 2 — Find Completed Orders
@@ -57,7 +57,8 @@ The 30 questions are intentionally kept at beginner level while gradually increa
 - ✅ Question 21 — Find the Highest-Spending City
 - ✅ Question 22 — Find the Highest-Spending Customer
 - ✅ Question 23 — Find Products Above Average Price
-- ⬜ Questions 24–30 — Not yet completed
+- ✅ Question 24 — Find Customers Above Average Spending
+- ⬜ Questions 25–30 — Not yet completed
 
 ---
 
@@ -1413,6 +1414,44 @@ Return:
 - `customer_id`
 - `total_spending`
 
+### ✅ Solution — Question 24
+
+```sql
+WITH top_spenders AS (
+    SELECT
+        c.customer_id,
+        SUM(o.amount) AS total_spending
+    FROM customers AS c
+    JOIN orders AS o
+        ON c.customer_id = o.customer_id
+    GROUP BY c.customer_id
+),
+average_spendings AS (
+    SELECT
+        AVG(total_spending) AS average_spending
+    FROM top_spenders
+)
+SELECT
+    t_s.customer_id,
+    t_s.total_spending
+FROM top_spenders AS t_s
+CROSS JOIN average_spendings AS a_s
+WHERE t_s.total_spending > a_s.average_spending;
+```
+
+**Concepts practiced:**
+
+- Creating a CTE to calculate total spending per customer with `SUM()`
+- Grouping orders by `customer_id` to produce one spending total per customer
+- Referencing the first CTE from a second CTE
+- Using `AVG()` to calculate the average across customer-level spending totals
+- Using `CROSS JOIN` to make the single average value available to every customer
+- Comparing each customer's total spending against the average customer spending
+- Using `WHERE` with `>` to return only customers spending strictly above average
+- Including all order statuses because the question does not specify a status filter
+
+**Implementation note:** The `INNER JOIN` in `top_spenders` includes customers with at least one order. Customers without orders are not included in the average-spending calculation.
+
 ---
 
 ### 25. Find Cities Above Average Revenue
@@ -1836,10 +1875,11 @@ The objective is to develop the habit of thinking about SQL as a **series of ana
 ├── 21. Find the Highest-Spending City ✅
 ├── 22. Find the Highest-Spending Customer ✅
 ├── 23. Find Products Above Average Price ✅
-└── 24–30                          ⬜
+├── 24. Find Customers Above Average Spending ✅
+└── 25–30                          ⬜
 ```
 
-**Progress: 23 / 30 completed**
+**Progress: 24 / 30 completed**
 
 ---
 

@@ -75,3 +75,35 @@ FROM products p
     CROSS JOIN average_price a_p
 WHERE
     p.price > a_p.avg_price;
+
+-- 24. Find Customers Above Average Spending
+-- Create a CTE containing:
+--     customer_id
+--     total_spending
+-- Create another CTE containing the average customer spending.
+-- Return customers whose spending is above the average.
+-- Return:
+--     customer_id
+--     total_spending
+
+USE CTE_Practice_DB;
+GO
+
+WITH
+    top_spenders AS (
+        SELECT c.customer_id, SUM(o.amount) AS total_spending
+        FROM customers c
+            JOIN orders o ON c.customer_id = o.customer_id
+        GROUP BY
+            c.customer_id
+    ),
+    average_spendings AS (
+        SELECT AVG(total_spending) AS average_spending
+        FROM top_spenders
+    )
+SELECT t_s.customer_id, t_s.total_spending
+FROM
+    top_spenders t_s
+    CROSS JOIN average_spendings a_s
+WHERE
+    t_s.total_spending > a_s.average_spending;
