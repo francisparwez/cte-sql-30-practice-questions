@@ -107,3 +107,31 @@ FROM
     CROSS JOIN average_spendings a_s
 WHERE
     t_s.total_spending > a_s.average_spending;
+
+-- 25. Find Cities Above Average Revenue
+-- Create a CTE containing revenue by city.
+-- Then calculate the average city revenue.
+-- Return cities whose revenue is above the average city revenue.
+-- Return:
+--     city
+--     total_revenue
+-- This is a very common analytics pattern.
+
+USE CTE_Practice_DB;
+GO
+
+WITH
+    CityRevenue AS (
+        SELECT c.city, SUM(o.amount) AS total_revenue
+        FROM customers c
+            INNER JOIN orders o ON c.customer_id = o.customer_id
+        GROUP BY
+            c.city
+    )
+SELECT city, total_revenue
+FROM CityRevenue
+WHERE
+    total_revenue > (
+        SELECT AVG(total_revenue)
+        FROM CityRevenue
+    );

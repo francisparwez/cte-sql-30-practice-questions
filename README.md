@@ -32,7 +32,7 @@ The 30 questions are intentionally kept at beginner level while gradually increa
 
 ### 📈 Current Progress
 
-**Beginner CTE Progress: 24 / 30 questions completed** 🎯
+**Beginner CTE Progress: 25 / 30 questions completed** 🎯
 
 - ✅ Question 1 — Find High-Value Orders
 - ✅ Question 2 — Find Completed Orders
@@ -58,7 +58,8 @@ The 30 questions are intentionally kept at beginner level while gradually increa
 - ✅ Question 22 — Find the Highest-Spending Customer
 - ✅ Question 23 — Find Products Above Average Price
 - ✅ Question 24 — Find Customers Above Average Spending
-- ⬜ Questions 25–30 — Not yet completed
+- ✅ Question 25 — Find Cities Above Average Revenue
+- ⬜ Questions 26–30 — Not yet completed
 
 ---
 
@@ -1467,6 +1468,41 @@ Return:
 - `city`
 - `total_revenue`
 
+### ✅ Solution — Question 25
+
+```sql
+WITH CityRevenue AS (
+    SELECT
+        c.city,
+        SUM(o.amount) AS total_revenue
+    FROM customers AS c
+    INNER JOIN orders AS o
+        ON c.customer_id = o.customer_id
+    GROUP BY c.city
+)
+SELECT
+    city,
+    total_revenue
+FROM CityRevenue
+WHERE total_revenue > (
+    SELECT AVG(total_revenue)
+    FROM CityRevenue
+);
+```
+
+**Concepts practiced:**
+
+- Creating a CTE to calculate total revenue for each city
+- Joining `customers` and `orders` using `customer_id`
+- Using `SUM()` and `GROUP BY` to produce city-level revenue
+- Referencing the same CTE in the outer query and scalar subquery
+- Using `AVG()` to calculate the average across city-level revenue totals
+- Comparing each city's revenue against the average city revenue
+- Using `WHERE` with `>` to return only cities strictly above the average
+- Including all order statuses because the question does not specify a status filter
+
+**Implementation note:** The average is calculated from the city-level totals in `CityRevenue`, so each city contributes one value to the average. The CTE is referenced again rather than recalculating city revenue in a separate aggregation.
+
 ---
 
 # 🟢 Level 6 --- CTE + Time-Based Analytics
@@ -1876,10 +1912,11 @@ The objective is to develop the habit of thinking about SQL as a **series of ana
 ├── 22. Find the Highest-Spending Customer ✅
 ├── 23. Find Products Above Average Price ✅
 ├── 24. Find Customers Above Average Spending ✅
-└── 25–30                          ⬜
+├── 25. Find Cities Above Average Revenue ✅
+└── 26–30                          ⬜
 ```
 
-**Progress: 24 / 30 completed**
+**Progress: 25 / 30 completed**
 
 ---
 
