@@ -135,3 +135,42 @@ WHERE
         SELECT AVG(total_revenue)
         FROM CityRevenue
     );
+
+-- 26. Monthly Revenue Report
+-- Create a CTE that calculates completed revenue for each month.
+-- Return:
+--     month
+--     monthly_revenue
+-- You can use:
+--     DATEFROMPARTS(
+--         YEAR(order_date),
+--         MONTH(order_date),
+--         1
+--     )
+-- as your month.
+
+USE CTE_Practice_DB;
+GO
+
+WITH
+    MonthlyRevenueCTE AS (
+        SELECT
+            DATEFROMPARTS (
+                YEAR(order_date),
+                MONTH(order_date),
+                1
+            ) AS month,
+            SUM(amount) AS monthly_revenue
+        FROM orders
+        WHERE
+            status = 'Completed'
+        GROUP BY
+            DATEFROMPARTS (
+                YEAR(order_date),
+                MONTH(order_date),
+                1
+            )
+    )
+SELECT month, monthly_revenue
+FROM MonthlyRevenueCTE
+ORDER BY month;

@@ -32,7 +32,7 @@ The 30 questions are intentionally kept at beginner level while gradually increa
 
 ### 📈 Current Progress
 
-**Beginner CTE Progress: 25 / 30 questions completed** 🎯
+**Beginner CTE Progress: 26 / 30 questions completed** 🎯
 
 - ✅ Question 1 — Find High-Value Orders
 - ✅ Question 2 — Find Completed Orders
@@ -59,7 +59,8 @@ The 30 questions are intentionally kept at beginner level while gradually increa
 - ✅ Question 23 — Find Products Above Average Price
 - ✅ Question 24 — Find Customers Above Average Spending
 - ✅ Question 25 — Find Cities Above Average Revenue
-- ⬜ Questions 26–30 — Not yet completed
+- ✅ Question 26 — Monthly Revenue Report
+- ⬜ Questions 27–30 — Not yet completed
 
 ---
 
@@ -1532,6 +1533,44 @@ DATEFROMPARTS(
 
 as the month.
 
+### ✅ Solution — Question 26
+
+```sql
+WITH MonthlyRevenueCTE AS (
+    SELECT
+        DATEFROMPARTS(
+            YEAR(order_date),
+            MONTH(order_date),
+            1
+        ) AS month,
+        SUM(amount) AS monthly_revenue
+    FROM orders
+    WHERE status = 'Completed'
+    GROUP BY
+        DATEFROMPARTS(
+            YEAR(order_date),
+            MONTH(order_date),
+            1
+        )
+)
+SELECT
+    month,
+    monthly_revenue
+FROM MonthlyRevenueCTE
+ORDER BY month;
+```
+
+**Concepts practiced:**
+
+- Creating a CTE to calculate monthly revenue
+- Filtering orders to include only `Completed` orders
+- Using `YEAR()` and `MONTH()` to extract date components
+- Using `DATEFROMPARTS()` to create a consistent first-of-month date
+- Using `SUM()` to calculate total revenue for each month
+- Grouping by the same month expression used in the `SELECT` list
+- Selecting the monthly results from the CTE
+- Using `ORDER BY month` to display the report chronologically
+
 ---
 
 ### 27. Find the Best Revenue Month
@@ -1913,10 +1952,11 @@ The objective is to develop the habit of thinking about SQL as a **series of ana
 ├── 23. Find Products Above Average Price ✅
 ├── 24. Find Customers Above Average Spending ✅
 ├── 25. Find Cities Above Average Revenue ✅
-└── 26–30                          ⬜
+├── 26. Monthly Revenue Report     ✅
+└── 27–30                          ⬜
 ```
 
-**Progress: 25 / 30 completed**
+**Progress: 26 / 30 completed**
 
 ---
 
