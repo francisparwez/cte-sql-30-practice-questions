@@ -174,3 +174,27 @@ WITH
 SELECT month, monthly_revenue
 FROM MonthlyRevenueCTE
 ORDER BY month;
+
+-- 27. Find the Best Revenue Month
+-- First create a CTE containing monthly revenue. Then find the month with the highest revenue.
+-- Return:
+--     month
+--     monthly_revenue
+-- Use TOP 1
+
+USE CTE_Practice_DB;
+GO
+
+WITH MonthlyRevenue AS (
+    SELECT 
+        FORMAT(order_date, 'yyyy-MM') AS [month],
+        SUM(amount) AS monthly_revenue
+    FROM orders
+    WHERE status = 'Completed' -- Remove this line if you want to include Pending/Cancelled orders
+    GROUP BY FORMAT(order_date, 'yyyy-MM')
+)
+SELECT TOP 1
+    [month],
+    monthly_revenue
+FROM MonthlyRevenue
+ORDER BY monthly_revenue DESC, [month] DESC;

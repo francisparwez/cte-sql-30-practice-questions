@@ -32,7 +32,7 @@ The 30 questions are intentionally kept at beginner level while gradually increa
 
 ### 📈 Current Progress
 
-**Beginner CTE Progress: 26 / 30 questions completed** 🎯
+**Beginner CTE Progress: 27 / 30 questions completed** 🎯
 
 - ✅ Question 1 — Find High-Value Orders
 - ✅ Question 2 — Find Completed Orders
@@ -60,7 +60,8 @@ The 30 questions are intentionally kept at beginner level while gradually increa
 - ✅ Question 24 — Find Customers Above Average Spending
 - ✅ Question 25 — Find Cities Above Average Revenue
 - ✅ Question 26 — Monthly Revenue Report
-- ⬜ Questions 27–30 — Not yet completed
+- ✅ Question 27 — Find the Best Revenue Month
+- ⬜ Questions 28–30 — Not yet completed
 
 ---
 
@@ -1586,6 +1587,35 @@ Return:
 
 You may use `TOP 1`.
 
+### ✅ Solution — Question 27
+
+```sql
+WITH MonthlyRevenue AS (
+    SELECT
+        FORMAT(order_date, 'yyyy-MM') AS [month],
+        SUM(amount) AS monthly_revenue
+    FROM orders
+    WHERE status = 'Completed'
+    GROUP BY FORMAT(order_date, 'yyyy-MM')
+)
+SELECT TOP 1
+    [month],
+    monthly_revenue
+FROM MonthlyRevenue
+ORDER BY monthly_revenue DESC, [month] DESC;
+```
+
+**Concepts practiced:**
+
+- Creating a CTE to calculate monthly revenue
+- Using `FORMAT()` to group order dates by year and month
+- Filtering orders to include only `Completed` orders
+- Using `SUM()` to calculate monthly revenue
+- Grouping by the formatted month expression
+- Using `TOP 1` to return the month with the highest revenue
+- Sorting by revenue in descending order
+- Adding the month as a secondary sort to make tied results deterministic
+
 ---
 
 ### 28. Find Months Above Average Revenue
@@ -1953,10 +1983,11 @@ The objective is to develop the habit of thinking about SQL as a **series of ana
 ├── 24. Find Customers Above Average Spending ✅
 ├── 25. Find Cities Above Average Revenue ✅
 ├── 26. Monthly Revenue Report     ✅
-└── 27–30                          ⬜
+├── 27. Find the Best Revenue Month ✅
+└── 28–30                          ⬜
 ```
 
-**Progress: 26 / 30 completed**
+**Progress: 27 / 30 completed**
 
 ---
 
@@ -2018,9 +2049,9 @@ Complete:
    ↓
 21 → 25
    ↓
-26 → 28
+26 → 27
    ↓
-29 → 30
+28 → 30
 ```
 
 The difficulty increases gradually, so avoid jumping directly to Question 30.
