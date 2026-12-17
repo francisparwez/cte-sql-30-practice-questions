@@ -60,8 +60,9 @@ The 30 questions are intentionally kept at beginner level while gradually increa
 - ✅ Question 24 — Find Customers Above Average Spending
 - ✅ Question 25 — Find Cities Above Average Revenue
 - ✅ Question 26 — Monthly Revenue Report
-- ✅ Question 27 — Find the Best Revenue Month
-- ⬜ Questions 28–30 — Not yet completed
+- ⚠️ Question 27 — Find the Best Revenue Month (SQL grouping mismatch to fix)
+- ✅ Question 28 — Find Months Above Average Revenue
+- ⬜ Questions 29–30 — Not yet completed
 
 ---
 
@@ -1592,7 +1593,7 @@ You may use `TOP 1`.
 ```sql
 WITH MonthlyRevenue AS (
     SELECT
-        FORMAT(order_date, 'yyyy-MM') AS [month],
+        DATEFROMPARTS(YEAR(order_date), MONTH(order_date), 1) AS [month],
         SUM(amount) AS monthly_revenue
     FROM orders
     WHERE status = 'Completed'
@@ -1608,13 +1609,14 @@ ORDER BY monthly_revenue DESC, [month] DESC;
 **Concepts practiced:**
 
 - Creating a CTE to calculate monthly revenue
-- Using `FORMAT()` to group order dates by year and month
+- Using `DATEFROMPARTS()`, `YEAR()`, and `MONTH()` to represent each month as a date
 - Filtering orders to include only `Completed` orders
 - Using `SUM()` to calculate monthly revenue
-- Grouping by the formatted month expression
 - Using `TOP 1` to return the month with the highest revenue
 - Sorting by revenue in descending order
 - Adding the month as a secondary sort to make tied results deterministic
+
+**Implementation issue to fix:** The uploaded SQL selects a `DATEFROMPARTS(...)` expression but groups by `FORMAT(order_date, 'yyyy-MM')`. These expressions do not match, so SQL Server will reject the query because the selected month expression is not grouped or aggregated. Change the `GROUP BY` expression to `DATEFROMPARTS(YEAR(order_date), MONTH(order_date), 1)` to make the implementation executable. Until that correction is made in the SQL file, Question 27 should not be treated as verified complete.
 
 ---
 
@@ -1640,6 +1642,43 @@ aggregate
    ↓
 comparison
 ```
+
+### ✅ Solution — Question 28
+
+```sql
+WITH MonthlyRevenue AS (
+    SELECT
+        DATEFROMPARTS(YEAR(order_date), MONTH(order_date), 1) AS [month],
+        SUM(amount) AS monthly_revenue
+    FROM orders
+    WHERE status = 'Completed'
+    GROUP BY DATEFROMPARTS(YEAR(order_date), MONTH(order_date), 1)
+)
+SELECT
+    [month],
+    monthly_revenue
+FROM MonthlyRevenue
+WHERE monthly_revenue > (
+    SELECT AVG(monthly_revenue)
+    FROM MonthlyRevenue
+)
+ORDER BY [month];
+```
+
+**Concepts practiced:**
+
+- Creating a CTE to calculate monthly revenue
+- Filtering orders to include only `Completed` orders
+- Using `YEAR()` and `MONTH()` to extract date components
+- Using `DATEFROMPARTS()` to create a consistent first-of-month date
+- Using `SUM()` to calculate revenue for each month
+- Grouping by the same month expression used in the `SELECT` list
+- Using a scalar subquery to calculate the average of the monthly revenue totals
+- Comparing each month's revenue against the average monthly revenue
+- Using `WHERE` with `>` to return only months strictly above the average
+- Using `ORDER BY [month]` to display the results chronologically
+
+**Implementation note:** The average is calculated from the monthly totals produced by `MonthlyRevenue`, not from individual order amounts. Only `Completed` orders contribute to the monthly revenue and its average.
 
 ---
 
@@ -1983,11 +2022,12 @@ The objective is to develop the habit of thinking about SQL as a **series of ana
 ├── 24. Find Customers Above Average Spending ✅
 ├── 25. Find Cities Above Average Revenue ✅
 ├── 26. Monthly Revenue Report     ✅
-├── 27. Find the Best Revenue Month ✅
-└── 28–30                          ⬜
+├── 27. Find the Best Revenue Month ⚠️ (GROUP BY mismatch to fix)
+├── 28. Find Months Above Average Revenue ✅
+└── 29–30                          ⬜
 ```
 
-**Progress: 27 / 30 completed**
+**Progress: 27 / 30 completed (Question 27 requires a SQL correction; Question 28 is complete)**
 
 ---
 
@@ -1995,12 +2035,13 @@ The objective is to develop the habit of thinking about SQL as a **series of ana
 
 ```text
 cte-sql-30-practice-questions/
-├── 00_schema_design.sql
-├── 01_level_1_understanding_basic_cte.sql
-├── 02_level_2_cte__aggregation.sql
-├── 03_level_3_cte_with_join.sql
-├── 04_level_4_multiple_ctes.sql
-├── 05_level_5_cte__business_analytics.sql
+├── level_0_schema_design.sql
+├── level_1_understanding_basic_cte.sql
+├── level_2_cte__aggregation.sql
+├── level_3_cte_with_join.sql
+├── level_4_multiple_ctes.sql
+├── level_5_cte__business_analytics.sql
+├── level_6_cte__time_based_analytics.sql
 └── README.md
 ```
 
@@ -2012,7 +2053,7 @@ The schema file contains the database creation, table definitions, relationships
 
 ### 1. Create the database
 
-Open `00_schema_design.sql` in **SQL Server Management Studio (SSMS)** or another SQL Server-compatible environment and execute the script.
+Open `level_0_schema_design.sql` in **SQL Server Management Studio (SSMS)** or another SQL Server-compatible environment and execute the script.
 
 ### 2. Confirm the database
 
@@ -2049,9 +2090,9 @@ Complete:
    ↓
 21 → 25
    ↓
-26 → 27
+26 → 28
    ↓
-28 → 30
+29 → 30
 ```
 
 The difficulty increases gradually, so avoid jumping directly to Question 30.
